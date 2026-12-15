@@ -1514,10 +1514,10 @@
         slotTag.textContent = 'DRAWING...';
         slotSub.textContent = isCloudMode() ? '正在與 Google Sheet 同步並抽選甜點...' : '正在為你挑選今天的命定甜點...';
 
-        // 啟動滾動動畫
+        // 啟動滾動動畫（1 秒內快速完成）
         let animTimer = null;
         let tickCount = 0;
-        const minAnimDuration = available.length === 1 ? 700 : 1600;
+        const minAnimDuration = available.length === 1 ? 300 : 550;
         const startTime = Date.now();
 
         function spinFrame() {
@@ -1528,7 +1528,7 @@
           playTick(440 + (tickCount % 12) * 24);
           tickCount++;
           const elapsed = Date.now() - startTime;
-          const delay = elapsed < minAnimDuration * 0.6 ? 70 : 130;
+          const delay = elapsed < minAnimDuration * 0.6 ? 45 : 75;
           animTimer = setTimeout(spinFrame, delay);
         }
         spinFrame();
