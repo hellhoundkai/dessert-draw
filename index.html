@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>甜蜜抽抽樂｜抽甜點系統</title>
-  <script src="./config.js"></script>
+  <script src="./config.js?v=2"></script>
   <style>
     :root {
       --bg-cream: #fffaf3;
@@ -894,7 +894,7 @@
           <button id="saveApiUrlBtn" type="button" class="btn-secondary">💾 儲存並連線</button>
           <button id="clearApiUrlBtn" type="button" class="btn-danger" style="padding: 9px 14px;">改回本機模式</button>
         </div>
-        <p class="helper-text">
+        <p id="cloudHelperText" class="helper-text">
           提示：若部署在 GitHub Pages 給大家各自用手機抽獎，建議將此網址直接填入專案的 <code>config.js</code> 中的 <code>APPS_SCRIPT_URL</code>，所有參加者開啟網址就會自動連到同一份 Google Sheet！
         </p>
       </div>
@@ -1324,6 +1324,16 @@
         soundToggleBtn.textContent = state.soundOn ? '🔊 音效開' : '🔇 已靜音';
         mysteryModeCheckbox.checked = state.mysteryMode;
         apiUrlInput.value = getApiUrl();
+        const cloudHelperText = document.getElementById('cloudHelperText');
+        if (cloudHelperText) {
+          if ((APP_CONFIG.APPS_SCRIPT_URL || '').trim()) {
+            cloudHelperText.innerHTML = '✅ <strong>已透過專案 <code>config.js</code> 設定完成！</strong>所有參加者開啟網址就會自動連到同一份 Google Sheet，無須手動設定。';
+            cloudHelperText.style.color = 'var(--matcha)';
+          } else {
+            cloudHelperText.innerHTML = '提示：若部署在 GitHub Pages 給大家各自用手機抽獎，建議將此網址直接填入專案的 <code>config.js</code> 中的 <code>APPS_SCRIPT_URL</code>，所有參加者開啟網址就會自動連到同一份 Google Sheet！';
+            cloudHelperText.style.color = '';
+          }
+        }
         setBusy(isBusy);
       }
 
