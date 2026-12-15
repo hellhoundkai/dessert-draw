@@ -1151,15 +1151,67 @@
       }
 
       let isBgSyncing = false;
-      const AUTO_SYNC_INTERVAL_MS = 5000;
+      let drawWriteQueue = [];
+      let isFlushingDraws = false;
+      const AUTO_SYNC_INTERVAL_MS = 2000;
+
+      function hasPendingWrites() {
+        return drawWriteQueue.length > 0 || isFlushingDraws;
+      }
+
+      async function flushDrawQueue() {
+        if (!isCloudMode() || isFlushingDraws || drawWriteQueue.length === 0) return;
+        isFlushingDraws = true;
+        updateDbBadge();
+
+        try {
+          while (drawWriteQueue.length > 0) {
+            const batch = drawWriteQueue.splice(0, drawWriteQueue.length);
+            let res = null;
+            try {
+              res = await apiPost({ action: 'batchDraw', items: batch });
+            } catch (err) {
+              // 若尚未更新 Apps Script 的 batchDraw，自動退回逐筆 draw 保持相容
+              if (String(err.message || '').includes('未知的操作')) {
+                for (const item of batch) {
+                  res = await apiPost({
+                    action: 'draw',
+                    preferredId: item.id,
+                    preferredName: item.name
+                  });
+                }
+              } else {
+                // 寫入失敗時把這批放回佇列等待重試
+                drawWriteQueue = batch.concat(drawWriteQueue);
+                throw err;
+              }
+            }
+
+            // 只有當佇列全部寫完時，才用試算表最新權威狀態對齊畫面（避免連抽時數字往回跳）
+            if (drawWriteQueue.length === 0 && res && res.state) {
+              const changed = applyRemoteState(res.state);
+              if (changed) renderAll();
+            }
+          }
+        } catch (err) {
+          console.error('背景寫入試算表失敗：', err);
+          showToast('試算表寫入延遲，將自動重試...');
+          setTimeout(() => flushDrawQueue(), 1500);
+        } finally {
+          isFlushingDraws = false;
+          updateDbBadge();
+        }
+      }
 
       async function syncFromCloud(silent = false, isBackground = false) {
         if (!isCloudMode()) return;
         if (isBackground) {
-          if (isBgSyncing || isBusy || isRolling || document.hidden) return;
+          if (isBgSyncing || isBusy || isRolling || hasPendingWrites() || document.hidden) return;
           isBgSyncing = true;
           try {
             const data = await apiGetState();
+            // 回傳瞬間若又有新抽獎排入佇列，絕不覆蓋畫面
+            if (hasPendingWrites() || isRolling) return;
             const changed = applyRemoteState(data.state);
             if (changed) renderAll();
           } catch (err) {
@@ -1173,8 +1225,10 @@
         setBusy(true, '同步中...');
         try {
           const data = await apiGetState();
-          applyRemoteState(data.state);
-          renderAll();
+          if (!hasPendingWrites()) {
+            applyRemoteState(data.state);
+            renderAll();
+          }
           if (!silent) showToast('已與 Google Sheet 同步最新資料！');
         } catch (err) {
           console.error(err);
@@ -1197,15 +1251,28 @@
         });
       }
 
-      function setBusy(busy, label = '') {
-        isBusy = busy;
+      function updateDbBadge(label = '') {
         if (isCloudMode()) {
           dbStatusBadge.className = 'status-badge cloud';
-          dbStatusBadge.textContent = busy ? ('⏳ ' + (label || '同步中...')) : '☁️ Google Sheet 自動同步中';
+          if (isBusy) {
+            dbStatusBadge.textContent = '⏳ ' + (label || '同步中...');
+          } else if (hasPendingWrites()) {
+            const pending = drawWriteQueue.length;
+            dbStatusBadge.textContent = pending > 0
+              ? `⏳ 背景寫入中（排隊 ${pending} 筆）`
+              : '⏳ 背景寫入試算表...';
+          } else {
+            dbStatusBadge.textContent = '☁️ Google Sheet 自動同步中';
+          }
         } else {
           dbStatusBadge.className = 'status-badge local';
           dbStatusBadge.textContent = '💻 本機模式';
         }
+      }
+
+      function setBusy(busy, label = '') {
+        isBusy = busy;
+        updateDbBadge(label);
       }
 
       // 音效工具
@@ -1389,7 +1456,7 @@
           drawBtn.style.display = 'none';
           nextPersonBtn.style.display = 'inline-flex';
           goManageFromEmptyBtn.style.display = 'none';
-          nextPersonBtn.textContent = totalRemaining > 0 ? '👋 換下一位參加者' : '✅ 確認領取（已全數抽完）';
+          nextPersonBtn.textContent = totalRemaining > 0 ? '✨ 換下一位・直接抽！' : '✅ 確認領取（已全數抽完）';
           return;
         }
 
@@ -1501,14 +1568,16 @@
         });
       }
 
-      // 抽獎流程（0.5 秒內即時揭曉，背景同步寫入 Google Sheet）
+      // 抽獎流程（0.35 秒即時揭曉，支援連續快抽，背景批次佇列寫回 Google Sheet）
       async function startDraw() {
-        if (isRolling || waitingForNextPerson || isBusy) return;
+        if (isRolling) return;
         const available = getAvailableDesserts();
         if (available.length === 0) return;
 
         isRolling = true;
+        waitingForNextPerson = false;
         drawBtn.disabled = true;
+        nextPersonBtn.disabled = true;
         slotBox.classList.remove('winner');
         slotBox.classList.add('rolling');
         slotTag.textContent = 'DRAWING...';
@@ -1530,12 +1599,13 @@
         }
         spinFrame();
 
-        // 先在前端依目前最新庫存公平抽出，0.35 秒立刻揭曉
+        // 依目前最新庫存公平抽出，0.35 秒立刻揭曉並即時扣減庫存
         const picked = pickWeightedDessertLocal();
         await new Promise(r => setTimeout(r, animDuration));
 
         clearTimeout(animTimer);
         isRolling = false;
+        nextPersonBtn.disabled = false;
 
         if (!picked) {
           slotBox.classList.remove('rolling');
@@ -1543,7 +1613,7 @@
           return;
         }
 
-        // 樂觀更新前端畫面，立即呈現結果
+        // 立即更新前端庫存數字（零延遲，連抽絕不回跳）
         picked.remaining = Math.max(0, picked.remaining - 1);
         state.drawnCount += 1;
         saveLocalState();
@@ -1554,27 +1624,11 @@
         launchConfetti();
         renderAll();
 
-        // 若為雲端模式，背景寫入 Google Sheet 扣庫存（不卡畫面）
+        // 加入背景批次寫入佇列，不卡下一位抽獎
         if (isCloudMode()) {
-          setBusy(true, '背景寫入試算表...');
-          try {
-            const res = await apiPost({
-              action: 'draw',
-              preferredId: picked.id,
-              preferredName: picked.name
-            });
-            applyRemoteState(res.state);
-            if (res.conflict && res.winner) {
-              showWinnerCard(res.winner);
-              showToast('剛才那份被搶走囉！已自動改抽：' + res.winner.name);
-            }
-            renderAll();
-          } catch (err) {
-            showToast('試算表同步失敗：' + err.message);
-            await syncFromCloud(true);
-          } finally {
-            setBusy(false);
-          }
+          drawWriteQueue.push({ id: picked.id, name: picked.name });
+          updateDbBadge();
+          flushDrawQueue();
         }
       }
 
@@ -1667,8 +1721,12 @@
       drawBtn.addEventListener('click', startDraw);
 
       nextPersonBtn.addEventListener('click', () => {
-        waitingForNextPerson = false;
-        renderDrawStage();
+        if (getTotalRemaining() > 0) {
+          startDraw();
+        } else {
+          waitingForNextPerson = false;
+          renderDrawStage();
+        }
       });
 
       // 儲存 Apps Script 連線網址

@@ -47,6 +47,9 @@ function doPost(e) {
       case 'draw':
         result = handleDraw_(payload);
         break;
+      case 'batchDraw':
+        result = handleBatchDraw_(payload);
+        break;
       case 'add':
         result = handleAdd_(payload);
         break;
@@ -129,6 +132,45 @@ function handleDraw_(payload) {
 
   writeState_(state);
   return { ok: true, winner: winner, conflict: conflict, state: state };
+}
+
+function handleBatchDraw_(payload) {
+  const items = Array.isArray(payload && payload.items) ? payload.items : [];
+  const state = readState_();
+
+  if (items.length === 0) {
+    return { ok: true, state: state };
+  }
+
+  items.forEach(function (req) {
+    const preferredId = req && req.id ? String(req.id) : '';
+    const preferredName = req && req.name ? String(req.name) : '';
+    const available = state.desserts.filter(function (d) { return d.remaining > 0; });
+    if (available.length === 0) return;
+
+    let target = available.find(function (d) {
+      return (preferredId && d.id === preferredId) || (preferredName && d.name === preferredName);
+    }) || null;
+
+    if (!target) {
+      const totalRemaining = available.reduce(function (sum, d) { return sum + d.remaining; }, 0);
+      let r = Math.floor(Math.random() * totalRemaining);
+      target = available[0];
+      for (let i = 0; i < available.length; i++) {
+        if (r < available[i].remaining) {
+          target = available[i];
+          break;
+        }
+        r -= available[i].remaining;
+      }
+    }
+
+    target.remaining = Math.max(0, target.remaining - 1);
+    state.drawnCount = (state.drawnCount || 0) + 1;
+  });
+
+  writeState_(state);
+  return { ok: true, state: state };
 }
 
 function handleAdd_(payload) {
