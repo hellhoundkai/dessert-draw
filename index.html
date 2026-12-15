@@ -831,7 +831,6 @@
     </div>
     <div class="header-actions">
       <span id="dbStatusBadge" class="status-badge local">💻 本機模式</span>
-      <button id="syncBtn" class="icon-btn" type="button" title="從 Google Sheet 同步最新資料" style="display: none;">🔄 同步</button>
       <button id="soundToggleBtn" class="icon-btn" type="button" title="開關音效">🔊 音效開</button>
       <button id="tabDrawBtn" class="icon-btn active" type="button">🎁 抽獎現場</button>
       <button id="tabManageBtn" class="icon-btn" type="button">📝 設定甜點</button>
@@ -1061,7 +1060,6 @@
 
       // DOM 元素
       const dbStatusBadge = document.getElementById('dbStatusBadge');
-      const syncBtn = document.getElementById('syncBtn');
       const tabDrawBtn = document.getElementById('tabDrawBtn');
       const tabManageBtn = document.getElementById('tabManageBtn');
       const soundToggleBtn = document.getElementById('soundToggleBtn');
@@ -1131,16 +1129,47 @@
         return data;
       }
 
+      function getStateSignature(s) {
+        return JSON.stringify({
+          desserts: Array.isArray(s.desserts) ? s.desserts : [],
+          drawnCount: Number(s.drawnCount) || 0,
+          mysteryMode: Boolean(s.mysteryMode)
+        });
+      }
+
       function applyRemoteState(remote) {
-        if (!remote) return;
+        if (!remote) return false;
+        const prevSig = getStateSignature(state);
+        const nextSig = getStateSignature(remote);
+        if (prevSig === nextSig) return false;
+
         state.desserts = Array.isArray(remote.desserts) ? remote.desserts : [];
         state.drawnCount = Number(remote.drawnCount) || 0;
         state.mysteryMode = Boolean(remote.mysteryMode);
         saveLocalState();
+        return true;
       }
 
-      async function syncFromCloud(silent = false) {
+      let isBgSyncing = false;
+      const AUTO_SYNC_INTERVAL_MS = 5000;
+
+      async function syncFromCloud(silent = false, isBackground = false) {
         if (!isCloudMode()) return;
+        if (isBackground) {
+          if (isBgSyncing || isBusy || isRolling || document.hidden) return;
+          isBgSyncing = true;
+          try {
+            const data = await apiGetState();
+            const changed = applyRemoteState(data.state);
+            if (changed) renderAll();
+          } catch (err) {
+            console.warn('背景自動同步失敗：', err);
+          } finally {
+            isBgSyncing = false;
+          }
+          return;
+        }
+
         setBusy(true, '同步中...');
         try {
           const data = await apiGetState();
@@ -1155,17 +1184,27 @@
         }
       }
 
+      function startAutoSync() {
+        setInterval(() => {
+          syncFromCloud(true, true);
+        }, AUTO_SYNC_INTERVAL_MS);
+
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) syncFromCloud(true, true);
+        });
+        window.addEventListener('focus', () => {
+          syncFromCloud(true, true);
+        });
+      }
+
       function setBusy(busy, label = '') {
         isBusy = busy;
-        syncBtn.disabled = busy;
         if (isCloudMode()) {
           dbStatusBadge.className = 'status-badge cloud';
-          dbStatusBadge.textContent = busy ? ('⏳ ' + (label || '同步中...')) : '☁️ Google Sheet 已連線';
-          syncBtn.style.display = 'inline-flex';
+          dbStatusBadge.textContent = busy ? ('⏳ ' + (label || '同步中...')) : '☁️ Google Sheet 自動同步中';
         } else {
           dbStatusBadge.className = 'status-badge local';
           dbStatusBadge.textContent = '💻 本機模式';
-          syncBtn.style.display = 'none';
         }
       }
 
@@ -1604,7 +1643,6 @@
       tabDrawBtn.addEventListener('click', () => switchTab('draw'));
       tabManageBtn.addEventListener('click', () => switchTab('manage'));
       goManageFromEmptyBtn.addEventListener('click', () => switchTab('manage'));
-      syncBtn.addEventListener('click', () => syncFromCloud(false));
 
       soundToggleBtn.addEventListener('click', () => {
         state.soundOn = !state.soundOn;
@@ -1818,6 +1856,7 @@
       if (isCloudMode()) {
         syncFromCloud(true);
       }
+      startAutoSync();
     })();
   </script>
 </body>
