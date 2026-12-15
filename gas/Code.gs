@@ -45,7 +45,7 @@ function doPost(e) {
 
     switch (action) {
       case 'draw':
-        result = handleDraw_();
+        result = handleDraw_(payload);
         break;
       case 'add':
         result = handleAdd_(payload);
@@ -87,7 +87,7 @@ function doPost(e) {
 
 /* ==================== 各項業務邏輯 ==================== */
 
-function handleDraw_() {
+function handleDraw_(payload) {
   const state = readState_();
   const available = state.desserts.filter(function (d) { return d.remaining > 0; });
   const totalRemaining = available.reduce(function (sum, d) { return sum + d.remaining; }, 0);
@@ -96,22 +96,39 @@ function handleDraw_() {
     return { ok: false, error: '今日甜點已全數抽完！', state: state };
   }
 
-  // 依剩餘份數做加權隨機，確保每份甜點中獎機率完全相等
-  let r = Math.floor(Math.random() * totalRemaining);
-  let winner = available[0];
-  for (let i = 0; i < available.length; i++) {
-    if (r < available[i].remaining) {
-      winner = available[i];
-      break;
+  const preferredId = payload && payload.preferredId ? String(payload.preferredId) : '';
+  const preferredName = payload && payload.preferredName ? String(payload.preferredName) : '';
+  let winner = null;
+  let conflict = false;
+
+  // 若前端已於 0.5 秒內先抽出結果，優先扣除該品項（確保前後端一致）
+  if (preferredId || preferredName) {
+    winner = available.find(function (d) {
+      return (preferredId && d.id === preferredId) || (preferredName && d.name === preferredName);
+    }) || null;
+    if (!winner) {
+      conflict = true;
     }
-    r -= available[i].remaining;
+  }
+
+  // 若未指定或指定品項剛好被同時搶光，依剩餘份數做加權隨機
+  if (!winner) {
+    let r = Math.floor(Math.random() * totalRemaining);
+    winner = available[0];
+    for (let i = 0; i < available.length; i++) {
+      if (r < available[i].remaining) {
+        winner = available[i];
+        break;
+      }
+      r -= available[i].remaining;
+    }
   }
 
   winner.remaining = Math.max(0, winner.remaining - 1);
   state.drawnCount = (state.drawnCount || 0) + 1;
 
   writeState_(state);
-  return { ok: true, winner: winner, state: state };
+  return { ok: true, winner: winner, conflict: conflict, state: state };
 }
 
 function handleAdd_(payload) {

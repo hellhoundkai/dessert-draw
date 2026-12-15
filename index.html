@@ -1501,7 +1501,7 @@
         });
       }
 
-      // 抽獎流程（支援雲端與本機）
+      // 抽獎流程（0.5 秒內即時揭曉，背景同步寫入 Google Sheet）
       async function startDraw() {
         if (isRolling || waitingForNextPerson || isBusy) return;
         const available = getAvailableDesserts();
@@ -1512,76 +1512,81 @@
         slotBox.classList.remove('winner');
         slotBox.classList.add('rolling');
         slotTag.textContent = 'DRAWING...';
-        slotSub.textContent = isCloudMode() ? '正在與 Google Sheet 同步並抽選甜點...' : '正在為你挑選今天的命定甜點...';
+        slotSub.textContent = '正在挑選今天的命定甜點...';
 
-        // 啟動滾動動畫（1 秒內快速完成）
+        // 啟動超快滾動動畫（0.35 秒完成，確保 0.5 秒內揭曉）
         let animTimer = null;
         let tickCount = 0;
-        const minAnimDuration = available.length === 1 ? 300 : 550;
-        const startTime = Date.now();
+        const animDuration = available.length === 1 ? 200 : 350;
 
         function spinFrame() {
           if (!isRolling) return;
           const preview = available[Math.floor(Math.random() * available.length)];
           slotEmoji.textContent = preview.emoji;
           slotTitle.textContent = preview.name;
-          playTick(440 + (tickCount % 12) * 24);
+          playTick(480 + (tickCount % 8) * 35);
           tickCount++;
-          const elapsed = Date.now() - startTime;
-          const delay = elapsed < minAnimDuration * 0.6 ? 45 : 75;
-          animTimer = setTimeout(spinFrame, delay);
+          animTimer = setTimeout(spinFrame, 40);
         }
         spinFrame();
 
-        try {
-          let winner = null;
+        // 先在前端依目前最新庫存公平抽出，0.35 秒立刻揭曉
+        const picked = pickWeightedDessertLocal();
+        await new Promise(r => setTimeout(r, animDuration));
 
-          if (isCloudMode()) {
-            setBusy(true, '抽獎寫入中...');
-            const [res] = await Promise.all([
-              apiPost({ action: 'draw' }),
-              new Promise(r => setTimeout(r, minAnimDuration))
-            ]);
-            applyRemoteState(res.state);
-            winner = res.winner;
-          } else {
-            await new Promise(r => setTimeout(r, minAnimDuration));
-            winner = pickWeightedDessertLocal();
-            if (!winner) throw new Error('今日甜點已全數抽完！');
-            winner.remaining = Math.max(0, winner.remaining - 1);
-            state.drawnCount += 1;
-            saveLocalState();
-          }
+        clearTimeout(animTimer);
+        isRolling = false;
 
-          clearTimeout(animTimer);
-          isRolling = false;
-          waitingForNextPerson = true;
-
+        if (!picked) {
           slotBox.classList.remove('rolling');
-          slotBox.classList.add('winner');
-          slotEmoji.textContent = winner.emoji;
-          slotTag.textContent = '🎉 恭喜抽中！';
-          slotTitle.textContent = winner.name;
-          slotSub.textContent = winner.remaining > 0
-            ? `請領取你的甜點！（此品項還剩 ${winner.remaining} 份）`
-            : '請領取你的甜點！（這是最後一份囉！）';
-
-          playWinSound();
-          launchConfetti();
           renderAll();
-        } catch (err) {
-          clearTimeout(animTimer);
-          isRolling = false;
-          slotBox.classList.remove('rolling');
-          showToast('抽獎失敗：' + err.message);
-          if (isCloudMode()) {
-            await syncFromCloud(true);
-          } else {
-            renderAll();
-          }
-        } finally {
-          setBusy(false);
+          return;
         }
+
+        // 樂觀更新前端畫面，立即呈現結果
+        picked.remaining = Math.max(0, picked.remaining - 1);
+        state.drawnCount += 1;
+        saveLocalState();
+
+        waitingForNextPerson = true;
+        showWinnerCard(picked);
+        playWinSound();
+        launchConfetti();
+        renderAll();
+
+        // 若為雲端模式，背景寫入 Google Sheet 扣庫存（不卡畫面）
+        if (isCloudMode()) {
+          setBusy(true, '背景寫入試算表...');
+          try {
+            const res = await apiPost({
+              action: 'draw',
+              preferredId: picked.id,
+              preferredName: picked.name
+            });
+            applyRemoteState(res.state);
+            if (res.conflict && res.winner) {
+              showWinnerCard(res.winner);
+              showToast('剛才那份被搶走囉！已自動改抽：' + res.winner.name);
+            }
+            renderAll();
+          } catch (err) {
+            showToast('試算表同步失敗：' + err.message);
+            await syncFromCloud(true);
+          } finally {
+            setBusy(false);
+          }
+        }
+      }
+
+      function showWinnerCard(winner) {
+        slotBox.classList.remove('rolling');
+        slotBox.classList.add('winner');
+        slotEmoji.textContent = winner.emoji;
+        slotTag.textContent = '🎉 恭喜抽中！';
+        slotTitle.textContent = winner.name;
+        slotSub.textContent = winner.remaining > 0
+          ? `請領取你的甜點！（此品項還剩 ${winner.remaining} 份）`
+          : '請領取你的甜點！（這是最後一份囉！）';
       }
 
       // 執行資料異動（雲端優先，否則本機）
