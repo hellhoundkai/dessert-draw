@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>甜蜜抽抽樂｜抽甜點系統</title>
-  <script src="./config.js?v=2"></script>
+  <script src="./config.js?v=3"></script>
   <style>
     :root {
       --bg-cream: #fffaf3;
@@ -18,8 +18,8 @@
       --caramel: #f4a261;
       --matcha: #528c74;
       --matcha-soft: #e6f4ee;
-      --sky: #2b6cb0;
-      --sky-soft: #e6f0fb;
+      --fire: #d96b1f;
+      --fire-soft: #fff0e0;
       --border: #f0dfd0;
       --shadow-sm: 0 4px 12px rgba(61, 40, 28, 0.06);
       --shadow-md: 0 14px 36px rgba(61, 40, 28, 0.1);
@@ -49,7 +49,6 @@
       overflow-x: hidden;
     }
 
-    /* 頂部導覽列 */
     header {
       width: 100%;
       max-width: 980px;
@@ -107,9 +106,9 @@
       gap: 5px;
     }
 
-    .status-badge.cloud {
-      background: var(--sky-soft);
-      color: var(--sky);
+    .status-badge.firebase {
+      background: var(--fire-soft);
+      color: var(--fire);
     }
 
     .status-badge.local {
@@ -139,18 +138,12 @@
       transform: translateY(-1px);
     }
 
-    .icon-btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
     .icon-btn.active {
       background: var(--cocoa);
       color: #ffffff;
       border-color: var(--cocoa);
     }
 
-    /* 主內容區 */
     main {
       width: 100%;
       max-width: 980px;
@@ -176,7 +169,6 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* 抽獎主舞台 */
     .stage-card {
       background: var(--bg-card);
       border: 2px solid var(--border);
@@ -232,7 +224,7 @@
       justify-content: center;
       padding: 28px 20px;
       position: relative;
-      transition: all 0.3s ease;
+      transition: all 0.25s ease;
     }
 
     .slot-box.rolling {
@@ -247,7 +239,7 @@
       border-color: var(--berry);
       background: linear-gradient(180deg, #fff5f7 0%, #ffeef2 100%);
       box-shadow: var(--shadow-lg);
-      animation: popWin 0.45s cubic-bezier(0.22, 1.4, 0.36, 1);
+      animation: popWin 0.35s cubic-bezier(0.22, 1.4, 0.36, 1);
     }
 
     @keyframes popWin {
@@ -264,7 +256,7 @@
     }
 
     .slot-box.rolling .slot-emoji {
-      animation: bounceRoll 0.18s infinite alternate;
+      animation: bounceRoll 0.14s infinite alternate;
     }
 
     @keyframes bounceRoll {
@@ -347,9 +339,14 @@
       gap: 8px;
     }
 
-    .btn-next:hover {
+    .btn-next:hover:not(:disabled) {
       transform: translateY(-2px);
       box-shadow: 0 14px 28px rgba(82, 140, 116, 0.4);
+    }
+
+    .btn-next:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .btn-secondary {
@@ -373,11 +370,6 @@
       background: var(--bg-cream);
     }
 
-    .btn-secondary:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
     .btn-danger {
       border: 1.5px solid #f5c2cb;
       background: #fff5f7;
@@ -396,7 +388,6 @@
       border-color: var(--berry);
     }
 
-    /* 剩餘甜點展示區 */
     .pool-section {
       margin-top: 20px;
       background: rgba(255, 255, 255, 0.82);
@@ -505,46 +496,33 @@
       font-size: 0.95rem;
     }
 
-    /* 雲端連線面板 */
     .cloud-panel {
-      background: linear-gradient(135deg, #f6faff 0%, #ffffff 100%);
-      border: 1.5px solid #cfe0f5;
+      background: linear-gradient(135deg, #fff8f0 0%, #ffffff 100%);
+      border: 1.5px solid #f7d5b5;
       border-radius: var(--radius-md);
-      padding: 18px 22px;
+      padding: 16px 22px;
       margin-bottom: 20px;
       box-shadow: var(--shadow-sm);
-    }
-
-    .cloud-panel-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
       flex-wrap: wrap;
-      margin-bottom: 10px;
     }
 
     .cloud-panel h2 {
       font-size: 1rem;
       font-weight: 800;
-      color: var(--sky);
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      color: var(--fire);
+      margin-bottom: 4px;
     }
 
-    .cloud-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
+    .cloud-panel p {
+      font-size: 0.84rem;
+      color: var(--cocoa-light);
+      line-height: 1.45;
     }
 
-    .cloud-row input {
-      flex: 1;
-      min-width: 220px;
-    }
-
-    /* 管理甜點頁面 */
     .manage-grid {
       display: grid;
       grid-template-columns: 1fr 1.25fr;
@@ -588,7 +566,6 @@
     }
 
     input[type="text"],
-    input[type="url"],
     input[type="number"],
     textarea {
       width: 100%;
@@ -773,7 +750,6 @@
       margin-bottom: 8px;
     }
 
-    /* Toast */
     .toast {
       position: fixed;
       bottom: 24px;
@@ -830,7 +806,7 @@
       </div>
     </div>
     <div class="header-actions">
-      <span id="dbStatusBadge" class="status-badge local">💻 本機模式</span>
+      <span id="dbStatusBadge" class="status-badge firebase">⏳ 連線 Firebase 中...</span>
       <button id="soundToggleBtn" class="icon-btn" type="button" title="開關音效">🔊 音效開</button>
       <button id="tabDrawBtn" class="icon-btn active" type="button">🎁 抽獎現場</button>
       <button id="tabManageBtn" class="icon-btn" type="button">📝 設定甜點</button>
@@ -858,7 +834,7 @@
             ✨ 抽一個甜點！
           </button>
           <button id="nextPersonBtn" class="btn-next" type="button" style="display: none;">
-            👋 換下一位參加者
+            ✨ 換下一位・直接抽！
           </button>
           <button id="goManageFromEmptyBtn" class="btn-secondary" type="button" style="display: none;">
             📝 前往設定／補貨
@@ -880,22 +856,14 @@
 
     <!-- 視圖二：設定甜點 -->
     <section id="manageView" class="view" aria-label="設定甜點清單">
-      <!-- Google Sheet 連線設定區 -->
       <div class="cloud-panel">
-        <div class="cloud-panel-top">
-          <h2>☁️ Google Sheet 雲端資料庫連線</h2>
-          <a id="openSheetLink" class="btn-secondary" href="#" target="_blank" rel="noopener noreferrer" style="padding: 6px 14px; font-size: 0.84rem; display: none;">
-            📊 開啟 Google Sheet 試算表
-          </a>
+        <div>
+          <h2>🔥 Firebase Cloud Firestore 即時資料庫</h2>
+          <p id="cloudStatusDesc">已透過專案 <code>config.js</code> 連線至台灣區（<code>asia-east1</code>）Firestore，所有裝置毫秒級即時同步、交易鎖定零超抽。</p>
         </div>
-        <div class="cloud-row">
-          <input id="apiUrlInput" type="url" placeholder="貼上 Google Apps Script 網頁應用程式網址（https://script.google.com/macros/s/.../exec）" />
-          <button id="saveApiUrlBtn" type="button" class="btn-secondary">💾 儲存並連線</button>
-          <button id="clearApiUrlBtn" type="button" class="btn-danger" style="padding: 9px 14px;">改回本機模式</button>
-        </div>
-        <p id="cloudHelperText" class="helper-text">
-          提示：若部署在 GitHub Pages 給大家各自用手機抽獎，建議將此網址直接填入專案的 <code>config.js</code> 中的 <code>APPS_SCRIPT_URL</code>，所有參加者開啟網址就會自動連到同一份 Google Sheet！
-        </p>
+        <a id="openConsoleLink" class="btn-secondary" href="#" target="_blank" rel="noopener noreferrer" style="padding: 8px 16px; font-size: 0.85rem; display: none;">
+          🔥 開啟 Firebase 資料庫
+        </a>
       </div>
 
       <div class="manage-grid">
@@ -905,7 +873,7 @@
           <form id="addForm">
             <div class="form-group">
               <label for="dessertName">甜點名稱</label>
-              <input id="dessertName" type="text" placeholder="例如：草莓鮮奶油蛋糕" required />
+              <input id="dessertName" type="text" placeholder="例如：星太郎點心麵" required />
             </div>
             <div class="form-group">
               <label for="dessertQty">份數（抽完為止）</label>
@@ -915,7 +883,7 @@
               <label>選擇圖示（選填）</label>
               <div id="emojiPicker" class="emoji-picker"></div>
             </div>
-            <button type="submit" id="addSubmitBtn" class="btn-primary" style="width: 100%; justify-content: center; font-size: 1rem; padding: 12px 20px;">
+            <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; font-size: 1rem; padding: 12px 20px;">
               加入甜點清單
             </button>
           </form>
@@ -925,7 +893,7 @@
           <h2>📋 快速批次匯入</h2>
           <div class="form-group">
             <label for="batchInput">每行一種甜點，可在後方加上份數</label>
-            <textarea id="batchInput" placeholder="草莓蛋糕 3&#10;提拉米蘇 x2&#10;法式可麗露&#10;抹茶千層 2"></textarea>
+            <textarea id="batchInput" placeholder="星太郎點心麵 90&#10;麥香紅茶 x72&#10;科學麵 50&#10;士力架 74"></textarea>
             <p class="helper-text">
               支援格式：<code>品名 數量</code>、<code>品名 x數量</code>、<code>品名 *數量</code>，沒寫數量預設為 1 份；重複名稱會自動累加份數。
             </p>
@@ -944,7 +912,7 @@
                 🔄 補滿初始份數
               </button>
               <button id="loadSampleBtn" type="button" class="btn-secondary" style="padding: 8px 14px; font-size: 0.85rem;">
-                ✨ 載入範例
+                ✨ 恢復預設清單
               </button>
               <button id="clearAllBtn" type="button" class="btn-danger" style="padding: 8px 14px; font-size: 0.85rem;">
                 🗑️ 清空
@@ -960,967 +928,817 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script>
-    (() => {
-      const STORAGE_KEY = 'sweet_dessert_draw_v1';
-      const API_URL_STORAGE_KEY = 'sweet_dessert_api_url_v1';
-      const APP_CONFIG = window.DESSERT_APP_CONFIG || {};
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
+    import {
+      getFirestore,
+      doc,
+      onSnapshot,
+      runTransaction,
+      setDoc
+    } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 
-      const EMOJI_CHOICES = [
-        '🍰', '🧁', '🍩', '🍪', '🍮', '🍓', '🥐', '🍫',
-        '🍵', '🍨', '🥧', '🍡', '🧇', '🥞', '🍧', '🍬'
+    const STORAGE_KEY = 'sweet_dessert_draw_fb_v1';
+    const APP_CONFIG = window.DESSERT_APP_CONFIG || {};
+
+    const EMOJI_CHOICES = [
+      '🍰', '🧁', '🍩', '🍪', '🍮', '🍓', '🥐', '🍫',
+      '🍵', '🍨', '🥧', '🍡', '🧇', '🥞', '🍧', '🍬'
+    ];
+
+    function guessEmoji(name) {
+      const rules = [
+        [/草莓|莓果|覆盆子/, '🍓'],
+        [/抹茶|綠茶|焙茶|紅茶|奶茶|茶/, '🍵'],
+        [/巧克力|布朗尼|可可|生巧|士力架|MM|三角/, '🍫'],
+        [/布丁|焦糖|奶酪|烤布蕾/, '🍮'],
+        [/甜甜圈|波堤/, '🍩'],
+        [/餅乾|曲奇|馬卡龍|科學麵/, '🍪'],
+        [/杯子蛋糕|瑪芬|司康/, '🧁'],
+        [/可頌|丹麥|可麗露|麵包|泡芙/, '🥐'],
+        [/塔|派|點心麵|星太郎/, '🥧'],
+        [/冰淇淋|霜淇淋|聖代|雪糕/, '🍨'],
+        [/鬆餅|格子餅/, '🧇'],
+        [/舒芙蕾|厚鬆餅/, '🥞'],
+        [/麻糬|大福|糰子|銅鑼燒/, '🍡'],
+        [/糖|軟糖|彩虹|彩紅|牛軋糖/, '🍬']
       ];
+      for (const [regex, emoji] of rules) {
+        if (regex.test(name)) return emoji;
+      }
+      return '🍰';
+    }
 
-      function guessEmoji(name) {
-        const rules = [
-          [/草莓|莓果|覆盆子/, '🍓'],
-          [/抹茶|綠茶|焙茶/, '🍵'],
-          [/巧克力|布朗尼|可可|生巧/, '🍫'],
-          [/布丁|焦糖|奶酪|烤布蕾/, '🍮'],
-          [/甜甜圈|波堤/, '🍩'],
-          [/餅乾|曲奇|馬卡龍|達克瓦茲/, '🍪'],
-          [/杯子蛋糕|瑪芬|司康/, '🧁'],
-          [/可頌|丹麥|可麗露|麵包|泡芙/, '🥐'],
-          [/塔|派|檸檬塔|蛋塔/, '🥧'],
-          [/冰淇淋|霜淇淋|聖代|雪糕/, '🍨'],
-          [/鬆餅|格子餅/, '🧇'],
-          [/舒芙蕾|厚鬆餅/, '🥞'],
-          [/麻糬|大福|糰子|銅鑼燒/, '🍡'],
-          [/糖果|軟糖|牛軋糖/, '🍬']
+    function uid() {
+      return 'd_' + Math.random().toString(36).slice(2, 10);
+    }
+
+    const INITIAL_DESSERTS = Array.isArray(APP_CONFIG.INITIAL_DESSERTS) && APP_CONFIG.INITIAL_DESSERTS.length > 0
+      ? APP_CONFIG.INITIAL_DESSERTS
+      : [
+          { id: 'd_7fb327f1', name: '星太郎點心麵', emoji: '🥧', initial: 90, remaining: 90 },
+          { id: 'd_03948bfb', name: '麥香紅茶', emoji: '🍵', initial: 72, remaining: 72 },
+          { id: 'd_ef6c12ac', name: '科學麵', emoji: '🍪', initial: 50, remaining: 50 },
+          { id: 'd_a7e7a355', name: '士力架', emoji: '🍫', initial: 74, remaining: 74 },
+          { id: 'd_a9c18e3e', name: 'MM巧克力', emoji: '🍫', initial: 50, remaining: 50 },
+          { id: 'd_d5967cb2', name: '彩紅糖', emoji: '🍬', initial: 60, remaining: 60 },
+          { id: 'd_3c64f66b', name: '三角巧克力', emoji: '🍫', initial: 50, remaining: 50 },
+          { id: 'd_85f6b14e', name: '軟糖一把', emoji: '🍬', initial: 100, remaining: 100 }
         ];
-        for (const [regex, emoji] of rules) {
-          if (regex.test(name)) return emoji;
+
+    // 建立符合 firestore.rules 嚴格 Schema 驗證的文件物件
+    function buildDocPayload(desserts, drawnCount, mysteryMode) {
+      const safeDesserts = (Array.isArray(desserts) ? desserts : []).slice(0, 200).map(d => ({
+        id: String(d.id || uid()),
+        name: String(d.name || '').trim(),
+        emoji: String(d.emoji || '🍰').trim() || '🍰',
+        initial: Math.max(0, Math.floor(Number(d.initial) || 0)),
+        remaining: Math.max(0, Math.floor(Number(d.remaining) || 0))
+      })).filter(d => d.name.length > 0);
+
+      const safeCount = Math.min(100000, Math.max(0, Math.floor(Number(drawnCount) || 0)));
+
+      return {
+        desserts: safeDesserts,
+        drawnCount: safeCount,
+        mysteryMode: Boolean(mysteryMode),
+        updatedAt: new Date().toISOString()
+      };
+    }
+
+    // 依剩餘份數做公平加權隨機
+    function pickWeightedFromList(desserts) {
+      const available = desserts.filter(d => d.remaining > 0);
+      const total = available.reduce((sum, d) => sum + d.remaining, 0);
+      if (total <= 0) return null;
+      let r = Math.floor(Math.random() * total);
+      for (const item of available) {
+        if (r < item.remaining) return item;
+        r -= item.remaining;
+      }
+      return available[0];
+    }
+
+    // 狀態
+    let state = {
+      desserts: INITIAL_DESSERTS.map(d => ({ ...d })),
+      drawnCount: 0,
+      mysteryMode: false,
+      soundOn: loadSoundPref()
+    };
+    let isRolling = false;
+    let waitingForNextPerson = false;
+    let selectedEmoji = '🍰';
+    let audioCtx = null;
+    let db = null;
+    let stateDocRef = null;
+    let firebaseReady = false;
+
+    function loadSoundPref() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return parsed.soundOn !== false;
         }
-        return '🍰';
+      } catch (_) {}
+      return true;
+    }
+
+    function saveSoundPref() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ soundOn: state.soundOn }));
+      } catch (_) {}
+    }
+
+    // DOM 元素
+    const dbStatusBadge = document.getElementById('dbStatusBadge');
+    const cloudStatusDesc = document.getElementById('cloudStatusDesc');
+    const openConsoleLink = document.getElementById('openConsoleLink');
+    const tabDrawBtn = document.getElementById('tabDrawBtn');
+    const tabManageBtn = document.getElementById('tabManageBtn');
+    const soundToggleBtn = document.getElementById('soundToggleBtn');
+    const drawView = document.getElementById('drawView');
+    const manageView = document.getElementById('manageView');
+
+    const remainingTotalPill = document.getElementById('remainingTotalPill');
+    const drawnCountPill = document.getElementById('drawnCountPill');
+    const slotBox = document.getElementById('slotBox');
+    const slotEmoji = document.getElementById('slotEmoji');
+    const slotTag = document.getElementById('slotTag');
+    const slotTitle = document.getElementById('slotTitle');
+    const slotSub = document.getElementById('slotSub');
+
+    const drawBtn = document.getElementById('drawBtn');
+    const nextPersonBtn = document.getElementById('nextPersonBtn');
+    const goManageFromEmptyBtn = document.getElementById('goManageFromEmptyBtn');
+
+    const mysteryModeCheckbox = document.getElementById('mysteryModeCheckbox');
+    const poolContainer = document.getElementById('poolContainer');
+
+    const addForm = document.getElementById('addForm');
+    const dessertNameInput = document.getElementById('dessertName');
+    const dessertQtyInput = document.getElementById('dessertQty');
+    const emojiPicker = document.getElementById('emojiPicker');
+    const batchInput = document.getElementById('batchInput');
+    const batchImportBtn = document.getElementById('batchImportBtn');
+    const manageList = document.getElementById('manageList');
+    const manageTotalCount = document.getElementById('manageTotalCount');
+    const resetRoundBtn = document.getElementById('resetRoundBtn');
+    const loadSampleBtn = document.getElementById('loadSampleBtn');
+    const clearAllBtn = document.getElementById('clearAllBtn');
+    const toastEl = document.getElementById('toast');
+
+    if (APP_CONFIG.CONSOLE_URL) {
+      openConsoleLink.href = APP_CONFIG.CONSOLE_URL;
+      openConsoleLink.style.display = 'inline-flex';
+    }
+
+    // 初始化 Firebase Cloud Firestore
+    function initFirebase() {
+      const cfg = APP_CONFIG.FIREBASE_CONFIG;
+      if (!cfg || !cfg.projectId) {
+        dbStatusBadge.className = 'status-badge local';
+        dbStatusBadge.textContent = '💻 本機模式';
+        return;
       }
 
-      const DEFAULT_DESSERTS = [
-        { id: uid(), name: '草莓鮮奶油蛋糕', emoji: '🍓', initial: 3, remaining: 3 },
-        { id: uid(), name: '經典提拉米蘇', emoji: '🍰', initial: 2, remaining: 2 },
-        { id: uid(), name: '法式脆皮可麗露', emoji: '🥐', initial: 3, remaining: 3 },
-        { id: uid(), name: '宇治抹茶千層', emoji: '🍵', initial: 2, remaining: 2 },
-        { id: uid(), name: '手工焦糖烤布丁', emoji: '🍮', initial: 2, remaining: 2 }
-      ];
+      try {
+        const app = initializeApp(cfg);
+        db = getFirestore(app);
+        const colName = APP_CONFIG.FIRESTORE_COLLECTION || 'apps';
+        const docId = APP_CONFIG.FIRESTORE_DOC_ID || 'dessert-draw';
+        stateDocRef = doc(db, colName, docId);
 
-      function uid() {
-        return 'd_' + Math.random().toString(36).slice(2, 10);
-      }
+        let initializing = false;
 
-      // 取得目前生效的 Apps Script URL（優先使用 config.js，其次使用本機儲存）
-      function getApiUrl() {
-        const fromConfig = (APP_CONFIG.APPS_SCRIPT_URL || '').trim();
-        const fromStorage = (localStorage.getItem(API_URL_STORAGE_KEY) || '').trim();
-        return fromStorage || fromConfig;
-      }
-
-      function isCloudMode() {
-        return Boolean(getApiUrl());
-      }
-
-      // 狀態
-      let state = loadLocalState();
-      let isRolling = false;
-      let isBusy = false;
-      let waitingForNextPerson = false;
-      let selectedEmoji = '🍰';
-      let audioCtx = null;
-
-      function loadLocalState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed.desserts)) {
-              return {
-                desserts: parsed.desserts,
-                drawnCount: Number(parsed.drawnCount) || 0,
-                mysteryMode: Boolean(parsed.mysteryMode),
-                soundOn: parsed.soundOn !== false
-              };
-            }
-          }
-        } catch (e) {
-          console.warn('讀取本機資料失敗', e);
-        }
-        return {
-          desserts: DEFAULT_DESSERTS.map(d => ({ ...d })),
-          drawnCount: 0,
-          mysteryMode: false,
-          soundOn: true
-        };
-      }
-
-      function saveLocalState() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (e) {
-          console.warn('儲存失敗', e);
-        }
-      }
-
-      // DOM 元素
-      const dbStatusBadge = document.getElementById('dbStatusBadge');
-      const tabDrawBtn = document.getElementById('tabDrawBtn');
-      const tabManageBtn = document.getElementById('tabManageBtn');
-      const soundToggleBtn = document.getElementById('soundToggleBtn');
-      const drawView = document.getElementById('drawView');
-      const manageView = document.getElementById('manageView');
-
-      const remainingTotalPill = document.getElementById('remainingTotalPill');
-      const drawnCountPill = document.getElementById('drawnCountPill');
-      const slotBox = document.getElementById('slotBox');
-      const slotEmoji = document.getElementById('slotEmoji');
-      const slotTag = document.getElementById('slotTag');
-      const slotTitle = document.getElementById('slotTitle');
-      const slotSub = document.getElementById('slotSub');
-
-      const drawBtn = document.getElementById('drawBtn');
-      const nextPersonBtn = document.getElementById('nextPersonBtn');
-      const goManageFromEmptyBtn = document.getElementById('goManageFromEmptyBtn');
-
-      const mysteryModeCheckbox = document.getElementById('mysteryModeCheckbox');
-      const poolContainer = document.getElementById('poolContainer');
-
-      const openSheetLink = document.getElementById('openSheetLink');
-      const apiUrlInput = document.getElementById('apiUrlInput');
-      const saveApiUrlBtn = document.getElementById('saveApiUrlBtn');
-      const clearApiUrlBtn = document.getElementById('clearApiUrlBtn');
-
-      const addForm = document.getElementById('addForm');
-      const dessertNameInput = document.getElementById('dessertName');
-      const dessertQtyInput = document.getElementById('dessertQty');
-      const emojiPicker = document.getElementById('emojiPicker');
-      const batchInput = document.getElementById('batchInput');
-      const batchImportBtn = document.getElementById('batchImportBtn');
-      const manageList = document.getElementById('manageList');
-      const manageTotalCount = document.getElementById('manageTotalCount');
-      const resetRoundBtn = document.getElementById('resetRoundBtn');
-      const loadSampleBtn = document.getElementById('loadSampleBtn');
-      const clearAllBtn = document.getElementById('clearAllBtn');
-      const toastEl = document.getElementById('toast');
-
-      // 顯示 Google Sheet 快速連結
-      if (APP_CONFIG.SHEET_URL) {
-        openSheetLink.href = APP_CONFIG.SHEET_URL;
-        openSheetLink.style.display = 'inline-flex';
-      }
-
-      // Google Apps Script API 呼叫工具
-      async function apiGetState() {
-        const url = getApiUrl();
-        const res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), {
-          method: 'GET'
-        });
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || '讀取 Google Sheet 失敗');
-        return data;
-      }
-
-      async function apiPost(payload) {
-        const url = getApiUrl();
-        // 使用 text/plain 避免瀏覽器發送 CORS OPTIONS preflight
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || '寫入 Google Sheet 失敗');
-        return data;
-      }
-
-      function getStateSignature(s) {
-        return JSON.stringify({
-          desserts: Array.isArray(s.desserts) ? s.desserts : [],
-          drawnCount: Number(s.drawnCount) || 0,
-          mysteryMode: Boolean(s.mysteryMode)
-        });
-      }
-
-      function applyRemoteState(remote) {
-        if (!remote) return false;
-        const prevSig = getStateSignature(state);
-        const nextSig = getStateSignature(remote);
-        if (prevSig === nextSig) return false;
-
-        state.desserts = Array.isArray(remote.desserts) ? remote.desserts : [];
-        state.drawnCount = Number(remote.drawnCount) || 0;
-        state.mysteryMode = Boolean(remote.mysteryMode);
-        saveLocalState();
-        return true;
-      }
-
-      let isBgSyncing = false;
-      let drawWriteQueue = [];
-      let isFlushingDraws = false;
-      const AUTO_SYNC_INTERVAL_MS = 2000;
-
-      function hasPendingWrites() {
-        return drawWriteQueue.length > 0 || isFlushingDraws;
-      }
-
-      async function flushDrawQueue() {
-        if (!isCloudMode() || isFlushingDraws || drawWriteQueue.length === 0) return;
-        isFlushingDraws = true;
-        updateDbBadge();
-
-        try {
-          while (drawWriteQueue.length > 0) {
-            const batch = drawWriteQueue.splice(0, drawWriteQueue.length);
-            let res = null;
-            try {
-              res = await apiPost({ action: 'batchDraw', items: batch });
-            } catch (err) {
-              // 若尚未更新 Apps Script 的 batchDraw，自動退回逐筆 draw 保持相容
-              if (String(err.message || '').includes('未知的操作')) {
-                for (const item of batch) {
-                  res = await apiPost({
-                    action: 'draw',
-                    preferredId: item.id,
-                    preferredName: item.name
-                  });
-                }
-              } else {
-                // 寫入失敗時把這批放回佇列等待重試
-                drawWriteQueue = batch.concat(drawWriteQueue);
-                throw err;
+        // 毫秒級即時監聽（任何裝置異動立即推播更新）
+        onSnapshot(
+          stateDocRef,
+          async (snap) => {
+            if (!snap.exists()) {
+              if (initializing) return;
+              initializing = true;
+              try {
+                // 首次連線資料庫為空，自動匯入 Google Sheet 轉移的點心清單
+                const initialPayload = buildDocPayload(INITIAL_DESSERTS, 0, false);
+                await setDoc(stateDocRef, initialPayload);
+              } catch (err) {
+                console.error('初始化 Firestore 資料失敗：', err);
+                showToast('初始化資料庫失敗：' + err.message);
+              } finally {
+                initializing = false;
               }
+              return;
             }
 
-            // 只有當佇列全部寫完時，才用試算表最新權威狀態對齊畫面（避免連抽時數字往回跳）
-            if (drawWriteQueue.length === 0 && res && res.state) {
-              const changed = applyRemoteState(res.state);
-              if (changed) renderAll();
-            }
-          }
-        } catch (err) {
-          console.error('背景寫入試算表失敗：', err);
-          showToast('試算表寫入延遲，將自動重試...');
-          setTimeout(() => flushDrawQueue(), 1500);
-        } finally {
-          isFlushingDraws = false;
-          updateDbBadge();
-        }
-      }
+            const data = snap.data();
+            state.desserts = Array.isArray(data.desserts) ? data.desserts : [];
+            state.drawnCount = Number(data.drawnCount) || 0;
+            state.mysteryMode = Boolean(data.mysteryMode);
+            firebaseReady = true;
 
-      async function syncFromCloud(silent = false, isBackground = false) {
-        if (!isCloudMode()) return;
-        if (isBackground) {
-          if (isBgSyncing || isBusy || isRolling || hasPendingWrites() || document.hidden) return;
-          isBgSyncing = true;
-          try {
-            const data = await apiGetState();
-            // 回傳瞬間若又有新抽獎排入佇列，絕不覆蓋畫面
-            if (hasPendingWrites() || isRolling) return;
-            const changed = applyRemoteState(data.state);
-            if (changed) renderAll();
-          } catch (err) {
-            console.warn('背景自動同步失敗：', err);
-          } finally {
-            isBgSyncing = false;
-          }
-          return;
-        }
-
-        setBusy(true, '同步中...');
-        try {
-          const data = await apiGetState();
-          if (!hasPendingWrites()) {
-            applyRemoteState(data.state);
+            dbStatusBadge.className = 'status-badge firebase';
+            dbStatusBadge.textContent = '🔥 Firebase 即時同步';
             renderAll();
+          },
+          (err) => {
+            console.error('Firestore 監聽失敗：', err);
+            dbStatusBadge.className = 'status-badge local';
+            dbStatusBadge.textContent = '⚠️ Firebase 連線異常';
+            cloudStatusDesc.textContent = '連線失敗：' + err.message;
+            showToast('Firebase 連線異常：' + err.message);
           }
-          if (!silent) showToast('已與 Google Sheet 同步最新資料！');
-        } catch (err) {
-          console.error(err);
-          showToast('連線 Google Sheet 失敗：' + err.message);
-        } finally {
-          setBusy(false);
-        }
+        );
+      } catch (err) {
+        console.error('Firebase 初始化錯誤：', err);
+        dbStatusBadge.className = 'status-badge local';
+        dbStatusBadge.textContent = '💻 本機模式';
       }
+    }
 
-      function startAutoSync() {
-        setInterval(() => {
-          syncFromCloud(true, true);
-        }, AUTO_SYNC_INTERVAL_MS);
-
-        document.addEventListener('visibilitychange', () => {
-          if (!document.hidden) syncFromCloud(true, true);
-        });
-        window.addEventListener('focus', () => {
-          syncFromCloud(true, true);
-        });
+    // 音效
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
       }
-
-      function updateDbBadge(label = '') {
-        if (isCloudMode()) {
-          dbStatusBadge.className = 'status-badge cloud';
-          if (isBusy) {
-            dbStatusBadge.textContent = '⏳ ' + (label || '同步中...');
-          } else if (hasPendingWrites()) {
-            const pending = drawWriteQueue.length;
-            dbStatusBadge.textContent = pending > 0
-              ? `⏳ 背景寫入中（排隊 ${pending} 筆）`
-              : '⏳ 背景寫入試算表...';
-          } else {
-            dbStatusBadge.textContent = '☁️ Google Sheet 自動同步中';
-          }
-        } else {
-          dbStatusBadge.className = 'status-badge local';
-          dbStatusBadge.textContent = '💻 本機模式';
-        }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
       }
+    }
 
-      function setBusy(busy, label = '') {
-        isBusy = busy;
-        updateDbBadge(label);
-      }
+    function playTick(freq = 520) {
+      if (!state.soundOn) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.055);
+    }
 
-      // 音效工具
-      function ensureAudio() {
-        if (!audioCtx) {
-          const AudioContext = window.AudioContext || window.webkitAudioContext;
-          if (AudioContext) audioCtx = new AudioContext();
-        }
-        if (audioCtx && audioCtx.state === 'suspended') {
-          audioCtx.resume();
-        }
-      }
-
-      function playTick(freq = 520) {
-        if (!state.soundOn) return;
-        ensureAudio();
-        if (!audioCtx) return;
+    function playWinSound() {
+      if (!state.soundOn) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, idx) => {
+        const start = audioCtx.currentTime + idx * 0.075;
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.14, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.065);
-      }
+        osc.start(start);
+        osc.stop(start + 0.3);
+      });
+    }
 
-      function playWinSound() {
-        if (!state.soundOn) return;
-        ensureAudio();
-        if (!audioCtx) return;
-        const notes = [523.25, 659.25, 783.99, 1046.5];
-        notes.forEach((freq, idx) => {
-          const start = audioCtx.currentTime + idx * 0.09;
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, start);
-          gain.gain.setValueAtTime(0.14, start);
-          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.35);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(start);
-          osc.stop(start + 0.36);
+    // Toast
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+    }
+
+    // 撒花動畫
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const ctx = confettiCanvas.getContext('2d');
+    let confettiPieces = [];
+    let confettiAnimId = null;
+
+    function resizeCanvas() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function launchConfetti() {
+      const colors = ['#ff758f', '#f4a261', '#528c74', '#ffd166', '#a2d2ff', '#cdb4db'];
+      confettiPieces = [];
+      for (let i = 0; i < 75; i++) {
+        confettiPieces.push({
+          x: window.innerWidth * (0.25 + Math.random() * 0.5),
+          y: window.innerHeight * 0.35,
+          vx: (Math.random() - 0.5) * 14,
+          vy: -Math.random() * 13 - 4,
+          size: Math.random() * 8 + 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.25,
+          life: 1
         });
       }
+      if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+      animateConfetti();
+    }
 
-      // Toast
-      let toastTimer = null;
-      function showToast(msg) {
-        toastEl.textContent = msg;
-        toastEl.classList.add('show');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2500);
-      }
-
-      // 撒花動畫
-      const confettiCanvas = document.getElementById('confettiCanvas');
-      const ctx = confettiCanvas.getContext('2d');
-      let confettiPieces = [];
-      let confettiAnimId = null;
-
-      function resizeCanvas() {
-        confettiCanvas.width = window.innerWidth;
-        confettiCanvas.height = window.innerHeight;
-      }
-      window.addEventListener('resize', resizeCanvas);
-      resizeCanvas();
-
-      function launchConfetti() {
-        const colors = ['#ff758f', '#f4a261', '#528c74', '#ffd166', '#a2d2ff', '#cdb4db'];
-        confettiPieces = [];
-        for (let i = 0; i < 85; i++) {
-          confettiPieces.push({
-            x: window.innerWidth * (0.25 + Math.random() * 0.5),
-            y: window.innerHeight * 0.35,
-            vx: (Math.random() - 0.5) * 14,
-            vy: -Math.random() * 13 - 4,
-            size: Math.random() * 8 + 5,
-            color: colors[Math.floor(Math.random() * colors.length)],
-            rot: Math.random() * Math.PI * 2,
-            vRot: (Math.random() - 0.5) * 0.25,
-            life: 1
-          });
-        }
-        if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
-        animateConfetti();
-      }
-
-      function animateConfetti() {
+    function animateConfetti() {
+      ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiPieces.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.35;
+        p.rot += p.vRot;
+        p.life -= 0.015;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        ctx.restore();
+      });
+      confettiPieces = confettiPieces.filter(p => p.life > 0 && p.y < confettiCanvas.height + 30);
+      if (confettiPieces.length > 0) {
+        confettiAnimId = requestAnimationFrame(animateConfetti);
+      } else {
         ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-        confettiPieces.forEach(p => {
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += 0.34;
-          p.rot += p.vRot;
-          p.life -= 0.012;
-          ctx.save();
-          ctx.globalAlpha = Math.max(0, p.life);
-          ctx.translate(p.x, p.y);
-          ctx.rotate(p.rot);
-          ctx.fillStyle = p.color;
-          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
-          ctx.restore();
-        });
-        confettiPieces = confettiPieces.filter(p => p.life > 0 && p.y < confettiCanvas.height + 30);
-        if (confettiPieces.length > 0) {
-          confettiAnimId = requestAnimationFrame(animateConfetti);
-        } else {
-          ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-          confettiAnimId = null;
-        }
+        confettiAnimId = null;
+      }
+    }
+
+    function getTotalRemaining() {
+      return state.desserts.reduce((sum, d) => sum + d.remaining, 0);
+    }
+
+    function getAvailableDesserts() {
+      return state.desserts.filter(d => d.remaining > 0);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderDrawStage();
+      renderPool();
+      renderManageList();
+    }
+
+    function renderHeader() {
+      soundToggleBtn.textContent = state.soundOn ? '🔊 音效開' : '🔇 已靜音';
+      mysteryModeCheckbox.checked = state.mysteryMode;
+    }
+
+    function renderDrawStage() {
+      const totalRemaining = getTotalRemaining();
+      const availableKinds = getAvailableDesserts().length;
+
+      remainingTotalPill.textContent = `剩餘 ${totalRemaining} 份甜點（${availableKinds} 種）`;
+      drawnCountPill.textContent = `已抽出 ${state.drawnCount} 份`;
+
+      if (isRolling) return;
+
+      if (waitingForNextPerson) {
+        drawBtn.style.display = 'none';
+        nextPersonBtn.style.display = 'inline-flex';
+        goManageFromEmptyBtn.style.display = 'none';
+        nextPersonBtn.textContent = totalRemaining > 0 ? '✨ 換下一位・直接抽！' : '✅ 確認領取（已全數抽完）';
+        return;
       }
 
-      // 輔助計算
-      function getTotalRemaining() {
-        return state.desserts.reduce((sum, d) => sum + d.remaining, 0);
-      }
+      slotBox.classList.remove('rolling', 'winner');
 
-      function getAvailableDesserts() {
-        return state.desserts.filter(d => d.remaining > 0);
+      if (state.desserts.length === 0) {
+        slotEmoji.textContent = '📝';
+        slotTag.textContent = '尚未設定';
+        slotTitle.textContent = '目前還沒有甜點清單';
+        slotSub.textContent = '請先到「設定甜點」新增今天準備的甜點喔！';
+        drawBtn.style.display = 'none';
+        nextPersonBtn.style.display = 'none';
+        goManageFromEmptyBtn.style.display = 'inline-flex';
+      } else if (totalRemaining === 0) {
+        slotEmoji.textContent = '🎉';
+        slotTag.textContent = 'ALL SOLD OUT';
+        slotTitle.textContent = '今日甜點已全數抽完！';
+        slotSub.textContent = '謝謝大家參與，若要再開一輪可至「設定甜點」補貨。';
+        drawBtn.style.display = 'none';
+        nextPersonBtn.style.display = 'none';
+        goManageFromEmptyBtn.style.display = 'inline-flex';
+      } else {
+        slotEmoji.textContent = '🎁';
+        slotTag.textContent = 'YOUR TURN';
+        slotTitle.textContent = '準備好抽甜點了嗎？';
+        slotSub.textContent = '每位參加者限抽一次，按下按鈕揭曉你的甜點！';
+        drawBtn.style.display = 'inline-flex';
+        drawBtn.disabled = false;
+        nextPersonBtn.style.display = 'none';
+        goManageFromEmptyBtn.style.display = 'none';
       }
+    }
 
-      function pickWeightedDessertLocal() {
+    function renderPool() {
+      if (state.mysteryMode) {
         const total = getTotalRemaining();
-        if (total <= 0) return null;
-        let r = Math.floor(Math.random() * total);
-        for (const item of state.desserts) {
-          if (item.remaining <= 0) continue;
-          if (r < item.remaining) return item;
-          r -= item.remaining;
-        }
-        return getAvailableDesserts()[0] || null;
+        poolContainer.innerHTML = `
+          <div class="mystery-note">
+            🤫 神秘模式開啟中！目前盒子裡還有 <strong>${total}</strong> 份未知甜點等大家來抽。
+          </div>
+        `;
+        return;
       }
 
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
+      if (state.desserts.length === 0) {
+        poolContainer.innerHTML = `<div class="mystery-note">尚未加入任何甜點品項。</div>`;
+        return;
       }
 
-      // 畫面渲染
-      function renderAll() {
-        renderHeader();
-        renderDrawStage();
-        renderPool();
-        renderManageList();
+      const grid = document.createElement('div');
+      grid.className = 'pool-grid';
+
+      const sorted = [...state.desserts].sort((a, b) => {
+        if ((a.remaining > 0) !== (b.remaining > 0)) return b.remaining - a.remaining;
+        return 0;
+      });
+
+      sorted.forEach(item => {
+        const chip = document.createElement('div');
+        chip.className = `pool-chip ${item.remaining === 0 ? 'sold-out' : ''}`;
+        chip.innerHTML = `
+          <div class="pool-chip-left">
+            <span class="pool-chip-emoji">${item.emoji}</span>
+            <span class="pool-chip-name" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</span>
+          </div>
+          <span class="pool-chip-count">${item.remaining > 0 ? `剩 ${item.remaining}` : '已抽完'}</span>
+        `;
+        grid.appendChild(chip);
+      });
+
+      poolContainer.innerHTML = '';
+      poolContainer.appendChild(grid);
+    }
+
+    function renderManageList() {
+      const total = getTotalRemaining();
+      manageTotalCount.textContent = total;
+
+      if (state.desserts.length === 0) {
+        manageList.innerHTML = `
+          <div class="empty-state">
+            <div class="big">🧁</div>
+            <p>清單是空的，從左側新增甜點或點「恢復預設清單」！</p>
+          </div>
+        `;
+        return;
       }
 
-      function renderHeader() {
-        soundToggleBtn.textContent = state.soundOn ? '🔊 音效開' : '🔇 已靜音';
-        mysteryModeCheckbox.checked = state.mysteryMode;
-        apiUrlInput.value = getApiUrl();
-        const cloudHelperText = document.getElementById('cloudHelperText');
-        if (cloudHelperText) {
-          if ((APP_CONFIG.APPS_SCRIPT_URL || '').trim()) {
-            cloudHelperText.innerHTML = '✅ <strong>已透過專案 <code>config.js</code> 設定完成！</strong>所有參加者開啟網址就會自動連到同一份 Google Sheet，無須手動設定。';
-            cloudHelperText.style.color = 'var(--matcha)';
-          } else {
-            cloudHelperText.innerHTML = '提示：若部署在 GitHub Pages 給大家各自用手機抽獎，建議將此網址直接填入專案的 <code>config.js</code> 中的 <code>APPS_SCRIPT_URL</code>，所有參加者開啟網址就會自動連到同一份 Google Sheet！';
-            cloudHelperText.style.color = '';
-          }
-        }
-        setBusy(isBusy);
-      }
-
-      function renderDrawStage() {
-        const totalRemaining = getTotalRemaining();
-        const availableKinds = getAvailableDesserts().length;
-
-        remainingTotalPill.textContent = `剩餘 ${totalRemaining} 份甜點（${availableKinds} 種）`;
-        drawnCountPill.textContent = `已抽出 ${state.drawnCount} 份`;
-
-        if (isRolling) return;
-
-        if (waitingForNextPerson) {
-          drawBtn.style.display = 'none';
-          nextPersonBtn.style.display = 'inline-flex';
-          goManageFromEmptyBtn.style.display = 'none';
-          nextPersonBtn.textContent = totalRemaining > 0 ? '✨ 換下一位・直接抽！' : '✅ 確認領取（已全數抽完）';
-          return;
-        }
-
-        slotBox.classList.remove('rolling', 'winner');
-
-        if (state.desserts.length === 0) {
-          slotEmoji.textContent = '📝';
-          slotTag.textContent = '尚未設定';
-          slotTitle.textContent = '目前還沒有甜點清單';
-          slotSub.textContent = '請先到「設定甜點」新增今天準備的甜點喔！';
-          drawBtn.style.display = 'none';
-          nextPersonBtn.style.display = 'none';
-          goManageFromEmptyBtn.style.display = 'inline-flex';
-        } else if (totalRemaining === 0) {
-          slotEmoji.textContent = '🎉';
-          slotTag.textContent = 'ALL SOLD OUT';
-          slotTitle.textContent = '今日甜點已全數抽完！';
-          slotSub.textContent = '謝謝大家參與，若要再開一輪可至「設定甜點」補貨。';
-          drawBtn.style.display = 'none';
-          nextPersonBtn.style.display = 'none';
-          goManageFromEmptyBtn.style.display = 'inline-flex';
-        } else {
-          slotEmoji.textContent = '🎁';
-          slotTag.textContent = 'YOUR TURN';
-          slotTitle.textContent = '準備好抽甜點了嗎？';
-          slotSub.textContent = '每位參加者限抽一次，按下按鈕揭曉你的甜點！';
-          drawBtn.style.display = 'inline-flex';
-          drawBtn.disabled = false;
-          nextPersonBtn.style.display = 'none';
-          goManageFromEmptyBtn.style.display = 'none';
-        }
-      }
-
-      function renderPool() {
-        if (state.mysteryMode) {
-          const total = getTotalRemaining();
-          poolContainer.innerHTML = `
-            <div class="mystery-note">
-              🤫 神秘模式開啟中！目前盒子裡還有 <strong>${total}</strong> 份未知甜點等大家來抽。
+      manageList.innerHTML = '';
+      state.desserts.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'manage-item';
+        row.innerHTML = `
+          <div class="manage-item-info">
+            <span class="manage-item-emoji">${item.emoji}</span>
+            <div>
+              <div class="manage-item-name">${escapeHtml(item.name)}</div>
+              <div class="manage-item-meta">初始 ${item.initial} 份・目前剩餘 ${item.remaining} 份</div>
             </div>
-          `;
-          return;
+          </div>
+          <div class="qty-control">
+            <button class="qty-btn" type="button" data-action="dec" data-id="${item.id}" aria-label="減少一份">−</button>
+            <span class="qty-value">${item.remaining}</span>
+            <button class="qty-btn" type="button" data-action="inc" data-id="${item.id}" aria-label="增加一份">＋</button>
+            <button class="del-btn" type="button" data-action="del" data-id="${item.id}" title="刪除此品項" aria-label="刪除">✕</button>
+          </div>
+        `;
+        manageList.appendChild(row);
+      });
+    }
+
+    function showWinnerCard(winner) {
+      slotBox.classList.remove('rolling');
+      slotBox.classList.add('winner');
+      slotEmoji.textContent = winner.emoji;
+      slotTag.textContent = '🎉 恭喜抽中！';
+      slotTitle.textContent = winner.name;
+      slotSub.textContent = winner.remaining > 0
+        ? `請領取你的甜點！（此品項還剩 ${winner.remaining} 份）`
+        : '請領取你的甜點！（這是最後一份囉！）';
+    }
+
+    // 透過 Firestore Transaction 原子更新狀態（保證多人併發零超抽）
+    async function mutateFirestore(updaterFn, successMsg) {
+      if (db && stateDocRef) {
+        try {
+          const result = await runTransaction(db, async (tx) => {
+            const snap = await tx.get(stateDocRef);
+            const current = snap.exists()
+              ? snap.data()
+              : buildDocPayload(INITIAL_DESSERTS, 0, false);
+
+            const draft = {
+              desserts: (Array.isArray(current.desserts) ? current.desserts : []).map(d => ({ ...d })),
+              drawnCount: Number(current.drawnCount) || 0,
+              mysteryMode: Boolean(current.mysteryMode)
+            };
+
+            const extra = updaterFn(draft);
+            const nextPayload = buildDocPayload(draft.desserts, draft.drawnCount, draft.mysteryMode);
+            tx.set(stateDocRef, nextPayload);
+            return { nextPayload, extra };
+          });
+
+          if (successMsg) showToast(successMsg);
+          return result;
+        } catch (err) {
+          console.error('Firestore 寫入失敗：', err);
+          showToast('操作失敗：' + err.message);
+          throw err;
         }
-
-        if (state.desserts.length === 0) {
-          poolContainer.innerHTML = `<div class="mystery-note">尚未加入任何甜點品項。</div>`;
-          return;
-        }
-
-        const grid = document.createElement('div');
-        grid.className = 'pool-grid';
-
-        const sorted = [...state.desserts].sort((a, b) => {
-          if ((a.remaining > 0) !== (b.remaining > 0)) return b.remaining - a.remaining;
-          return 0;
-        });
-
-        sorted.forEach(item => {
-          const chip = document.createElement('div');
-          chip.className = `pool-chip ${item.remaining === 0 ? 'sold-out' : ''}`;
-          chip.innerHTML = `
-            <div class="pool-chip-left">
-              <span class="pool-chip-emoji">${item.emoji}</span>
-              <span class="pool-chip-name" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</span>
-            </div>
-            <span class="pool-chip-count">${item.remaining > 0 ? `剩 ${item.remaining}` : '已抽完'}</span>
-          `;
-          grid.appendChild(chip);
-        });
-
-        poolContainer.innerHTML = '';
-        poolContainer.appendChild(grid);
+      } else {
+        // 本機退回模式
+        const draft = {
+          desserts: state.desserts.map(d => ({ ...d })),
+          drawnCount: state.drawnCount,
+          mysteryMode: state.mysteryMode
+        };
+        const extra = updaterFn(draft);
+        state.desserts = draft.desserts;
+        state.drawnCount = draft.drawnCount;
+        state.mysteryMode = draft.mysteryMode;
+        renderAll();
+        if (successMsg) showToast(successMsg);
+        return { nextPayload: state, extra };
       }
+    }
 
-      function renderManageList() {
-        const total = getTotalRemaining();
-        manageTotalCount.textContent = total;
+    // 極速抽獎流程（0.35 秒動畫與 Firestore 台灣區交易並行，0.5 秒內完成且 100% 精準零超抽）
+    async function startDraw() {
+      if (isRolling) return;
+      const available = getAvailableDesserts();
+      if (available.length === 0) return;
 
-        if (state.desserts.length === 0) {
-          manageList.innerHTML = `
-            <div class="empty-state">
-              <div class="big">🧁</div>
-              <p>清單是空的，從左側新增甜點或點「載入範例」試試看！</p>
-            </div>
-          `;
-          return;
-        }
+      isRolling = true;
+      waitingForNextPerson = false;
+      drawBtn.disabled = true;
+      nextPersonBtn.disabled = true;
+      slotBox.classList.remove('winner');
+      slotBox.classList.add('rolling');
+      slotTag.textContent = 'DRAWING...';
+      slotSub.textContent = '正在挑選今天的命定甜點...';
 
-        manageList.innerHTML = '';
-        state.desserts.forEach(item => {
-          const row = document.createElement('div');
-          row.className = 'manage-item';
-          row.innerHTML = `
-            <div class="manage-item-info">
-              <span class="manage-item-emoji">${item.emoji}</span>
-              <div>
-                <div class="manage-item-name">${escapeHtml(item.name)}</div>
-                <div class="manage-item-meta">初始 ${item.initial} 份・目前剩餘 ${item.remaining} 份</div>
-              </div>
-            </div>
-            <div class="qty-control">
-              <button class="qty-btn" type="button" data-action="dec" data-id="${item.id}" aria-label="減少一份">−</button>
-              <span class="qty-value">${item.remaining}</span>
-              <button class="qty-btn" type="button" data-action="inc" data-id="${item.id}" aria-label="增加一份">＋</button>
-              <button class="del-btn" type="button" data-action="del" data-id="${item.id}" title="刪除此品項" aria-label="刪除">✕</button>
-            </div>
-          `;
-          manageList.appendChild(row);
-        });
+      let animTimer = null;
+      let tickCount = 0;
+      const animDuration = available.length === 1 ? 200 : 350;
+
+      function spinFrame() {
+        if (!isRolling) return;
+        const preview = available[Math.floor(Math.random() * available.length)];
+        slotEmoji.textContent = preview.emoji;
+        slotTitle.textContent = preview.name;
+        playTick(480 + (tickCount % 8) * 35);
+        tickCount++;
+        animTimer = setTimeout(spinFrame, 40);
       }
+      spinFrame();
 
-      // 抽獎流程（0.35 秒即時揭曉，支援連續快抽，背景批次佇列寫回 Google Sheet）
-      async function startDraw() {
-        if (isRolling) return;
-        const available = getAvailableDesserts();
-        if (available.length === 0) return;
-
-        isRolling = true;
-        waitingForNextPerson = false;
-        drawBtn.disabled = true;
-        nextPersonBtn.disabled = true;
-        slotBox.classList.remove('winner');
-        slotBox.classList.add('rolling');
-        slotTag.textContent = 'DRAWING...';
-        slotSub.textContent = '正在挑選今天的命定甜點...';
-
-        // 啟動超快滾動動畫（0.35 秒完成，確保 0.5 秒內揭曉）
-        let animTimer = null;
-        let tickCount = 0;
-        const animDuration = available.length === 1 ? 200 : 350;
-
-        function spinFrame() {
-          if (!isRolling) return;
-          const preview = available[Math.floor(Math.random() * available.length)];
-          slotEmoji.textContent = preview.emoji;
-          slotTitle.textContent = preview.name;
-          playTick(480 + (tickCount % 8) * 35);
-          tickCount++;
-          animTimer = setTimeout(spinFrame, 40);
-        }
-        spinFrame();
-
-        // 依目前最新庫存公平抽出，0.35 秒立刻揭曉並即時扣減庫存
-        const picked = pickWeightedDessertLocal();
-        await new Promise(r => setTimeout(r, animDuration));
+      try {
+        const [txResult] = await Promise.all([
+          mutateFirestore((draft) => {
+            const winner = pickWeightedFromList(draft.desserts);
+            if (!winner) throw new Error('今日甜點已全數抽完！');
+            winner.remaining = Math.max(0, winner.remaining - 1);
+            draft.drawnCount += 1;
+            return { ...winner };
+          }),
+          new Promise(r => setTimeout(r, animDuration))
+        ]);
 
         clearTimeout(animTimer);
         isRolling = false;
         nextPersonBtn.disabled = false;
 
-        if (!picked) {
-          slotBox.classList.remove('rolling');
-          renderAll();
-          return;
-        }
-
-        // 立即更新前端庫存數字（零延遲，連抽絕不回跳）
-        picked.remaining = Math.max(0, picked.remaining - 1);
-        state.drawnCount += 1;
-        saveLocalState();
+        const winner = txResult.extra;
+        // 立即同步本地顯示（onSnapshot 也會在數十毫秒內同步其他裝置）
+        state.desserts = txResult.nextPayload.desserts;
+        state.drawnCount = txResult.nextPayload.drawnCount;
 
         waitingForNextPerson = true;
-        showWinnerCard(picked);
+        showWinnerCard(winner);
         playWinSound();
         launchConfetti();
         renderAll();
-
-        // 加入背景批次寫入佇列，不卡下一位抽獎
-        if (isCloudMode()) {
-          drawWriteQueue.push({ id: picked.id, name: picked.name });
-          updateDbBadge();
-          flushDrawQueue();
-        }
-      }
-
-      function showWinnerCard(winner) {
+      } catch (err) {
+        clearTimeout(animTimer);
+        isRolling = false;
+        nextPersonBtn.disabled = false;
         slotBox.classList.remove('rolling');
-        slotBox.classList.add('winner');
-        slotEmoji.textContent = winner.emoji;
-        slotTag.textContent = '🎉 恭喜抽中！';
-        slotTitle.textContent = winner.name;
-        slotSub.textContent = winner.remaining > 0
-          ? `請領取你的甜點！（此品項還剩 ${winner.remaining} 份）`
-          : '請領取你的甜點！（這是最後一份囉！）';
+        renderAll();
+      }
+    }
+
+    function switchTab(tab) {
+      if (isRolling) return;
+      const isDraw = tab === 'draw';
+      drawView.classList.toggle('active', isDraw);
+      manageView.classList.toggle('active', !isDraw);
+      tabDrawBtn.classList.toggle('active', isDraw);
+      tabManageBtn.classList.toggle('active', !isDraw);
+      if (isDraw) {
+        waitingForNextPerson = false;
+        renderDrawStage();
+        renderPool();
+      }
+    }
+
+    function initEmojiPicker() {
+      emojiPicker.innerHTML = '';
+      EMOJI_CHOICES.forEach(em => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `emoji-opt ${em === selectedEmoji ? 'selected' : ''}`;
+        btn.textContent = em;
+        btn.addEventListener('click', () => {
+          selectedEmoji = em;
+          emojiPicker.querySelectorAll('.emoji-opt').forEach(el => el.classList.remove('selected'));
+          btn.classList.add('selected');
+        });
+        emojiPicker.appendChild(btn);
+      });
+    }
+
+    // 事件綁定
+    tabDrawBtn.addEventListener('click', () => switchTab('draw'));
+    tabManageBtn.addEventListener('click', () => switchTab('manage'));
+    goManageFromEmptyBtn.addEventListener('click', () => switchTab('manage'));
+
+    soundToggleBtn.addEventListener('click', () => {
+      state.soundOn = !state.soundOn;
+      saveSoundPref();
+      renderHeader();
+      if (state.soundOn) playTick(660);
+    });
+
+    mysteryModeCheckbox.addEventListener('change', () => {
+      const nextVal = mysteryModeCheckbox.checked;
+      mutateFirestore((draft) => {
+        draft.mysteryMode = nextVal;
+      });
+    });
+
+    drawBtn.addEventListener('click', startDraw);
+
+    nextPersonBtn.addEventListener('click', () => {
+      if (getTotalRemaining() > 0) {
+        startDraw();
+      } else {
+        waitingForNextPerson = false;
+        renderDrawStage();
+      }
+    });
+
+    dessertNameInput.addEventListener('input', () => {
+      const name = dessertNameInput.value.trim();
+      if (!name) return;
+      const guessed = guessEmoji(name);
+      selectedEmoji = guessed;
+      emojiPicker.querySelectorAll('.emoji-opt').forEach(el => {
+        el.classList.toggle('selected', el.textContent === guessed);
+      });
+    });
+
+    addForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      const name = dessertNameInput.value.trim();
+      const qty = Math.max(1, parseInt(dessertQtyInput.value, 10) || 1);
+      if (!name) return;
+
+      await mutateFirestore((draft) => {
+        const existing = draft.desserts.find(d => d.name === name);
+        if (existing) {
+          existing.remaining += qty;
+          existing.initial += qty;
+          existing.emoji = selectedEmoji;
+        } else {
+          draft.desserts.push({ id: uid(), name, emoji: selectedEmoji, initial: qty, remaining: qty });
+        }
+      }, `已加入「${name}」× ${qty}`);
+
+      dessertNameInput.value = '';
+      dessertQtyInput.value = '1';
+    });
+
+    batchImportBtn.addEventListener('click', async () => {
+      const lines = batchInput.value
+        .split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(Boolean);
+
+      if (lines.length === 0) {
+        showToast('請先在輸入框貼上甜點清單喔！');
+        return;
       }
 
-      // 執行資料異動（雲端優先，否則本機）
-      async function mutateData(cloudPayload, localFn, successMsg) {
-        if (isBusy) return;
-        if (isCloudMode()) {
-          setBusy(true, '儲存至試算表...');
-          try {
-            const res = await apiPost(cloudPayload);
-            applyRemoteState(res.state);
-            renderAll();
-            if (successMsg) showToast(successMsg);
-          } catch (err) {
-            showToast('儲存失敗：' + err.message);
-          } finally {
-            setBusy(false);
+      const parsedItems = [];
+      let totalQty = 0;
+
+      lines.forEach(line => {
+        const match = line.match(/^(.+?)(?:[\s,，]*[xX×*]?\s*(\d+)\s*份?)?$/);
+        if (!match) return;
+        const name = match[1].trim();
+        const qty = match[2] ? Math.max(1, parseInt(match[2], 10)) : 1;
+        if (!name) return;
+        parsedItems.push({ name, qty, emoji: guessEmoji(name) });
+        totalQty += qty;
+      });
+
+      if (parsedItems.length === 0) return;
+
+      await mutateFirestore((draft) => {
+        parsedItems.forEach(({ name, qty, emoji }) => {
+          const existing = draft.desserts.find(d => d.name === name);
+          if (existing) {
+            existing.remaining += qty;
+            existing.initial += qty;
+          } else {
+            draft.desserts.push({ id: uid(), name, emoji, initial: qty, remaining: qty });
           }
-        } else {
-          localFn();
-          saveLocalState();
-          renderAll();
-          if (successMsg) showToast(successMsg);
-        }
-      }
-
-      // 分頁切換
-      function switchTab(tab) {
-        if (isRolling) return;
-        const isDraw = tab === 'draw';
-        drawView.classList.toggle('active', isDraw);
-        manageView.classList.toggle('active', !isDraw);
-        tabDrawBtn.classList.toggle('active', isDraw);
-        tabManageBtn.classList.toggle('active', !isDraw);
-        if (isDraw) {
-          waitingForNextPerson = false;
-          renderDrawStage();
-          renderPool();
-        }
-      }
-
-      // 初始化 Emoji 選擇器
-      function initEmojiPicker() {
-        emojiPicker.innerHTML = '';
-        EMOJI_CHOICES.forEach(em => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = `emoji-opt ${em === selectedEmoji ? 'selected' : ''}`;
-          btn.textContent = em;
-          btn.addEventListener('click', () => {
-            selectedEmoji = em;
-            emojiPicker.querySelectorAll('.emoji-opt').forEach(el => el.classList.remove('selected'));
-            btn.classList.add('selected');
-          });
-          emojiPicker.appendChild(btn);
         });
-      }
+      }, `匯入完成！共加入 ${totalQty} 份甜點`);
 
-      // 事件綁定
-      tabDrawBtn.addEventListener('click', () => switchTab('draw'));
-      tabManageBtn.addEventListener('click', () => switchTab('manage'));
-      goManageFromEmptyBtn.addEventListener('click', () => switchTab('manage'));
+      batchInput.value = '';
+    });
 
-      soundToggleBtn.addEventListener('click', () => {
-        state.soundOn = !state.soundOn;
-        saveLocalState();
-        renderHeader();
-        if (state.soundOn) playTick(660);
-      });
+    manageList.addEventListener('click', async e => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const { action, id } = btn.dataset;
+      const targetItem = state.desserts.find(d => d.id === id);
+      if (!targetItem) return;
 
-      mysteryModeCheckbox.addEventListener('change', () => {
-        const nextVal = mysteryModeCheckbox.checked;
-        mutateData(
-          { action: 'setMystery', mysteryMode: nextVal },
-          () => { state.mysteryMode = nextVal; }
-        );
-      });
-
-      drawBtn.addEventListener('click', startDraw);
-
-      nextPersonBtn.addEventListener('click', () => {
-        if (getTotalRemaining() > 0) {
-          startDraw();
-        } else {
-          waitingForNextPerson = false;
-          renderDrawStage();
-        }
-      });
-
-      // 儲存 Apps Script 連線網址
-      saveApiUrlBtn.addEventListener('click', async () => {
-        const url = apiUrlInput.value.trim();
-        if (!url || !url.startsWith('https://script.google.com/')) {
-          showToast('請貼上正確的 Google Apps Script 網址（https://script.google.com/.../exec）');
-          return;
-        }
-        localStorage.setItem(API_URL_STORAGE_KEY, url);
-        renderHeader();
-        await syncFromCloud(false);
-      });
-
-      clearApiUrlBtn.addEventListener('click', () => {
-        localStorage.removeItem(API_URL_STORAGE_KEY);
-        if (APP_CONFIG.APPS_SCRIPT_URL) {
-          showToast('已清除本機覆寫（目前仍使用 config.js 的雲端設定）');
-        } else {
-          showToast('已切換回本機模式');
-        }
-        renderHeader();
-      });
-
-      // 自動推薦 Emoji
-      dessertNameInput.addEventListener('input', () => {
-        const name = dessertNameInput.value.trim();
-        if (!name) return;
-        const guessed = guessEmoji(name);
-        selectedEmoji = guessed;
-        emojiPicker.querySelectorAll('.emoji-opt').forEach(el => {
-          el.classList.toggle('selected', el.textContent === guessed);
+      if (action === 'inc') {
+        await mutateFirestore((draft) => {
+          const item = draft.desserts.find(d => d.id === id);
+          if (!item) return;
+          item.remaining += 1;
+          if (item.remaining > item.initial) item.initial = item.remaining;
         });
-      });
-
-      // 單筆新增
-      addForm.addEventListener('submit', async e => {
-        e.preventDefault();
-        const name = dessertNameInput.value.trim();
-        const qty = Math.max(1, parseInt(dessertQtyInput.value, 10) || 1);
-        if (!name) return;
-
-        await mutateData(
-          { action: 'add', name, qty, emoji: selectedEmoji },
-          () => {
-            const existing = state.desserts.find(d => d.name === name);
-            if (existing) {
-              existing.remaining += qty;
-              existing.initial += qty;
-              existing.emoji = selectedEmoji;
-            } else {
-              state.desserts.push({ id: uid(), name, emoji: selectedEmoji, initial: qty, remaining: qty });
-            }
-          },
-          `已加入「${name}」× ${qty}`
-        );
-
-        dessertNameInput.value = '';
-        dessertQtyInput.value = '1';
-      });
-
-      // 批次匯入
-      batchImportBtn.addEventListener('click', async () => {
-        const lines = batchInput.value
-          .split(/\r?\n/)
-          .map(l => l.trim())
-          .filter(Boolean);
-
-        if (lines.length === 0) {
-          showToast('請先在輸入框貼上甜點清單喔！');
-          return;
-        }
-
-        const parsedItems = [];
-        let totalQty = 0;
-
-        lines.forEach(line => {
-          const match = line.match(/^(.+?)(?:[\s,，]*[xX×*]?\s*(\d+)\s*份?)?$/);
-          if (!match) return;
-          const name = match[1].trim();
-          const qty = match[2] ? Math.max(1, parseInt(match[2], 10)) : 1;
-          if (!name) return;
-          parsedItems.push({ name, qty, emoji: guessEmoji(name) });
-          totalQty += qty;
+      } else if (action === 'dec') {
+        if (targetItem.remaining <= 0) return;
+        await mutateFirestore((draft) => {
+          const item = draft.desserts.find(d => d.id === id);
+          if (!item || item.remaining <= 0) return;
+          item.remaining = Math.max(0, item.remaining - 1);
         });
-
-        if (parsedItems.length === 0) return;
-
-        await mutateData(
-          { action: 'batchAdd', items: parsedItems },
-          () => {
-            parsedItems.forEach(({ name, qty, emoji }) => {
-              const existing = state.desserts.find(d => d.name === name);
-              if (existing) {
-                existing.remaining += qty;
-                existing.initial += qty;
-              } else {
-                state.desserts.push({ id: uid(), name, emoji, initial: qty, remaining: qty });
-              }
-            });
-          },
-          `匯入完成！共加入 ${totalQty} 份甜點`
-        );
-
-        batchInput.value = '';
-      });
-
-      // 增減與刪除
-      manageList.addEventListener('click', async e => {
-        const btn = e.target.closest('button[data-action]');
-        if (!btn) return;
-        const { action, id } = btn.dataset;
-        const item = state.desserts.find(d => d.id === id);
-        if (!item) return;
-
-        if (action === 'inc') {
-          await mutateData(
-            { action: 'updateQty', id, delta: 1 },
-            () => {
-              item.remaining += 1;
-              if (item.remaining > item.initial) item.initial = item.remaining;
-            }
-          );
-        } else if (action === 'dec') {
-          if (item.remaining <= 0) return;
-          await mutateData(
-            { action: 'updateQty', id, delta: -1 },
-            () => {
-              item.remaining = Math.max(0, item.remaining - 1);
-            }
-          );
-        } else if (action === 'del') {
-          await mutateData(
-            { action: 'delete', id },
-            () => {
-              state.desserts = state.desserts.filter(d => d.id !== id);
-            },
-            `已刪除「${item.name}」`
-          );
-        }
-      });
-
-      // 補滿初始份數
-      resetRoundBtn.addEventListener('click', async () => {
-        if (state.desserts.length === 0) return;
-        if (!confirm('確定要將所有甜點補滿到初始份數，並重設已抽出次數嗎？')) return;
-        waitingForNextPerson = false;
-        await mutateData(
-          { action: 'resetRound' },
-          () => {
-            state.desserts.forEach(d => { d.remaining = Math.max(1, d.initial || 1); });
-            state.drawnCount = 0;
-          },
-          '已補滿所有甜點份數，可以開始新一輪！'
-        );
-      });
-
-      // 載入範例
-      loadSampleBtn.addEventListener('click', async () => {
-        if (state.desserts.length > 0 && !confirm('載入範例將會取代目前的甜點清單，確定嗎？')) return;
-        waitingForNextPerson = false;
-        await mutateData(
-          { action: 'loadSample' },
-          () => {
-            state.desserts = DEFAULT_DESSERTS.map(d => ({ ...d, id: uid() }));
-            state.drawnCount = 0;
-          },
-          '已載入範例甜點清單！'
-        );
-      });
-
-      // 清空清單
-      clearAllBtn.addEventListener('click', async () => {
-        if (state.desserts.length === 0) return;
-        if (!confirm('確定要清空所有甜點清單嗎？')) return;
-        waitingForNextPerson = false;
-        await mutateData(
-          { action: 'clearAll' },
-          () => {
-            state.desserts = [];
-            state.drawnCount = 0;
-          },
-          '已清空甜點清單'
-        );
-      });
-
-      // 啟動
-      initEmojiPicker();
-      renderAll();
-      if (isCloudMode()) {
-        syncFromCloud(true);
+      } else if (action === 'del') {
+        await mutateFirestore((draft) => {
+          draft.desserts = draft.desserts.filter(d => d.id !== id);
+        }, `已刪除「${targetItem.name}」`);
       }
-      startAutoSync();
-    })();
+    });
+
+    resetRoundBtn.addEventListener('click', async () => {
+      if (state.desserts.length === 0) return;
+      if (!confirm('確定要將所有甜點補滿到初始份數，並重設已抽出次數嗎？')) return;
+      waitingForNextPerson = false;
+      await mutateFirestore((draft) => {
+        draft.desserts.forEach(d => { d.remaining = Math.max(1, d.initial || 1); });
+        draft.drawnCount = 0;
+      }, '已補滿所有甜點份數，可以開始新一輪！');
+    });
+
+    loadSampleBtn.addEventListener('click', async () => {
+      if (state.desserts.length > 0 && !confirm('恢復預設清單將會取代目前的甜點清單，確定嗎？')) return;
+      waitingForNextPerson = false;
+      await mutateFirestore((draft) => {
+        draft.desserts = INITIAL_DESSERTS.map(d => ({ ...d }));
+        draft.drawnCount = 0;
+      }, '已恢復預設點心清單！');
+    });
+
+    clearAllBtn.addEventListener('click', async () => {
+      if (state.desserts.length === 0) return;
+      if (!confirm('確定要清空所有甜點清單嗎？')) return;
+      waitingForNextPerson = false;
+      await mutateFirestore((draft) => {
+        draft.desserts = [];
+        draft.drawnCount = 0;
+      }, '已清空甜點清單');
+    });
+
+    // 啟動
+    initEmojiPicker();
+    renderAll();
+    initFirebase();
   </script>
 </body>
 </html>

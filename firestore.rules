@@ -1,0 +1,92 @@
+rules_version = '2';
+
+// ===============================================================
+// 假設資料模型（Assumed Data Model）
+// ===============================================================
+//
+// 本應用程式為公開、免登入、不記錄參加者身分的「甜蜜抽抽樂」網頁應用（託管於 GitHub Pages）。
+// 全資料庫僅使用單一狀態文件，其餘所有集合、文件與子集合皆預設拒絕存取。
+//
+// 集合（Collection）：apps
+// 文件 ID（Document ID）：dessert-draw（固定單一文件路徑：/apps/dessert-draw）
+// 欄位（Fields，皆為必填且不允許額外欄位）：
+//   - desserts: list（必填，長度 0 ~ 200）- 甜點品項清單（陣列元素為甜點物件）
+//   - drawnCount: int（必填，範圍 0 ~ 100000）- 累計已抽出份數
+//   - mysteryMode: bool（必填）- 是否開啟神秘模式（隱藏品項清單）
+//   - updatedAt: string（必填，長度 1 ~ 64，ISO 8601 時間戳記字串）- 最後更新時間
+//
+// 注意：本文件不包含任何個人識別資訊（PII）或使用者帳號資料。
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // 共用輔助函式（Helper Functions）
+    // ===============================================================
+
+    // 檢查寫入資料是否僅包含允許的欄位（防止 Schema 汙染）
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    // 檢查寫入資料是否包含所有必填欄位（防止遺漏必要欄位）
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    // 檢查清單型別與元素數量上限（防範資源耗盡 / DoS 攻擊）
+    function isValidList(listVal, maxSize) {
+      return listVal is list && listVal.size() <= maxSize;
+    }
+
+    // 檢查 ISO 8601 時間字串格式與長度上限（例如：2026-12-16T10:35:40.000Z）
+    // 注意：正規表示式僅驗證格式與長度，不驗證邏輯日期（例如 2 月 31 日）。
+    function isValidIsoDateString(dateStr) {
+      return dateStr is string &&
+             dateStr.size() > 0 &&
+             dateStr.size() <= 64 &&
+             dateStr.matches('^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$');
+    }
+
+    // ===============================================================
+    // 領域驗證函式（Domain Validator）
+    // 重要：create 與 update 規則皆須呼叫此函式，避免更新繞過驗證漏洞
+    // ===============================================================
+
+    function isValidDessertDrawState(data) {
+      let allowedFields = ['desserts', 'drawnCount', 'mysteryMode', 'updatedAt'];
+      return hasOnlyAllowedFields(data, allowedFields) &&
+             hasRequiredFields(data, allowedFields) &&
+             isValidList(data.desserts, 200) &&
+             data.drawnCount is int &&
+             data.drawnCount >= 0 &&
+             data.drawnCount <= 100000 &&
+             data.mysteryMode is bool &&
+             isValidIsoDateString(data.updatedAt);
+    }
+
+    // ===============================================================
+    // 集合與文件存取規則（Collection & Document Rules）
+    // ===============================================================
+
+    // 單一公開抽獎狀態文件：/apps/dessert-draw
+    match /apps/dessert-draw {
+      // 僅允許單筆讀取（get），明確拒絕列表查詢（list）以防列舉 /apps 下其他文件
+      allow get: if true;
+      allow list: if false;
+
+      // 允許公開建立與更新狀態文件，但必須通過嚴格的 Schema 與數值範圍驗證
+      allow create: if isValidDessertDrawState(request.resource.data);
+      allow update: if isValidDessertDrawState(request.resource.data);
+
+      // 禁止刪除狀態文件，避免意外或惡意清空整個抽獎狀態
+      allow delete: if false;
+    }
+
+    // 預設全面拒絕（Default Deny）：拒絕資料庫中所有其他路徑與子集合的讀寫存取
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
